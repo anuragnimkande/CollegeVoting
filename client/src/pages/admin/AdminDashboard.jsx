@@ -50,11 +50,7 @@ export default function AdminDashboard() {
               onClick={() => setActivePage("overview")}
             />
             <SidebarItem
-              label="Create Election"
-              onClick={() => setActivePage("create")}
-            />
-            <SidebarItem
-              label="Manage Candidates"
+              label="Elections & Candidates"
               onClick={() => setActivePage("candidates")}
             />
             <SidebarItem

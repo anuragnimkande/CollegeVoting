@@ -1,112 +1,55 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import Modal from "./Modal"; // reuse your existing Modal component
 import API from "../../services/api";
-import AddCandidateModal from "./AddCandidateModal";
 
-export default function ManageCandidates() {
-  const [elections, setElections] = useState([]);
-  const [candidates, setCandidates] = useState([]);
-  const [showCandidateModal, setShowCandidateModal] = useState(false);
-  const [editingCandidate, setEditingCandidate] = useState(null);
+export default function CreateElectionModal({ onClose, onSuccess }) {
+  const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const fetchData = async () => {
-    setElections((await API.get("/elections")).data);
-    setCandidates((await API.get("/candidates")).data);
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const openAddModal = () => {
-    setEditingCandidate(null);
-    setShowCandidateModal(true);
-  };
-
-  const openEditModal = (candidate) => {
-    setEditingCandidate(candidate);
-    setShowCandidateModal(true);
-  };
-
-  const closeModal = () => {
-    setShowCandidateModal(false);
-    setEditingCandidate(null);
-  };
-
-  const saveCandidate = async (data) => {
-    if (editingCandidate) {
-      await API.put(`/candidates/${editingCandidate._id}`, data);
-    } else {
-      await API.post("/candidates", data);
+  const createElection = async () => {
+    if (!name.trim()) {
+      alert("Election name is required");
+      return;
     }
-    fetchData();
-  };
 
-  const deleteCandidate = async (id) => {
-    if (!window.confirm("Delete this candidate?")) return;
-    await API.delete(`/candidates/${id}`);
-    fetchData();
+    try {
+      setLoading(true);
+      await API.post("/elections", { name });
+      setName("");
+      onSuccess(); // refresh elections list
+      onClose(); // close modal
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to create election");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div>
-      <h2 className="text-2xl font-bold">Manage Candidates</h2>
+    <Modal onClose={onClose}>
+      <h3 className="text-xl font-bold mb-4">Create Election</h3>
 
-      <button
-        onClick={openAddModal}
-        className="mt-4 bg-green-600 text-white px-4 py-2 rounded"
-      >
-        ➕ Add Candidate
-      </button>
+      <input
+        type="text"
+        placeholder="Election Name (e.g. CR Election)"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        className="w-full px-4 py-2 border rounded mb-4"
+      />
 
-      <table className="mt-6 w-full border">
-        <thead>
-          <tr className="border-b">
-            <th>Logo</th>
-            <th>Name</th>
-            <th>Election</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {candidates.map((c) => (
-            <tr key={c._id} className="border-b">
-              <td>
-                {c.logo && (
-                  <img
-                    src={`http://localhost:5000/${c.logo}`}
-                    className="h-10 mx-auto"
-                  />
-                )}
-              </td>
-              <td>{c.name}</td>
-              <td>{c.election?.name}</td>
-              <td className="space-x-2">
-                <button
-                  onClick={() => openEditModal(c)}
-                  className="px-2 py-1 bg-yellow-500 text-white rounded"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => deleteCandidate(c._id)}
-                  className="px-2 py-1 bg-red-600 text-white rounded"
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="flex justify-end gap-3">
+        <button onClick={onClose} className="px-4 py-2 border rounded">
+          Cancel
+        </button>
 
-      {showCandidateModal && (
-        <AddCandidateModal
-          elections={elections}
-          existingData={editingCandidate}
-          onSubmit={saveCandidate}
-          onClose={closeModal}
-        />
-      )}
-    </div>
+        <button
+          onClick={createElection}
+          disabled={loading}
+          className="bg-blue-600 text-white px-4 py-2 rounded"
+        >
+          {loading ? "Creating..." : "Create"}
+        </button>
+      </div>
+    </Modal>
   );
 }
