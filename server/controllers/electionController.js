@@ -2,18 +2,26 @@ const Election = require("../models/Election");
 
 exports.createElection = async (req, res) => {
   try {
-    if (!req.body.name) {
-      return res.status(400).json({ message: "Election name is required" });
+    const election = await Election.create(req.body);
+
+    // IMPORTANT: return immediately after success
+    console.log("Election created:", election);
+    return res.status(201).json({
+      message: "Election created successfully",
+      election,
+    });
+  } catch (err) {
+    // Duplicate key error
+    if (err.code === 11000) {
+      return res.status(400).json({
+        message: "Election name already exists",
+      });
     }
 
-    const election = await Election.create({
-      name: req.body.name,
+    console.error("Create election error:", err);
+    return res.status(500).json({
+      message: "Failed to create election",
     });
-
-    res.status(201).json(election);
-  } catch (err) {
-    console.error(err);
-    res.status(400).json({ message: err.message });
   }
 };
 

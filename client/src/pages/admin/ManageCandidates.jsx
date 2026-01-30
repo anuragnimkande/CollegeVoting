@@ -47,6 +47,16 @@ export default function ManageCandidates() {
     fetchData();
   };
 
+  const deleteElection = async (id) => {
+    if (
+      !window.confirm("Delete this election? All related candidates remain.")
+    ) {
+      return;
+    }
+    await API.delete(`/elections/${id}`);
+    fetchData();
+  };
+
   /* Candidate logic */
   const saveCandidate = async (formData) => {
     if (editingCandidate) {
@@ -93,61 +103,98 @@ export default function ManageCandidates() {
         </button>
       </div>
 
-      {/* Candidate List */}
-      <div className="mt-6 bg-slate-50 p-6 rounded-xl shadow">
-        <h3 className="text-lg font-bold mb-4">Registered Candidates</h3>
+      {/* SIDE BY SIDE SECTIONS */}
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* LEFT: ELECTIONS */}
+        <div className="bg-slate-50 p-6 rounded-xl shadow">
+          <h3 className="text-lg font-bold mb-4">Created Elections</h3>
 
-        {candidates.length === 0 ? (
-          <p className="text-gray-600">No candidates found.</p>
-        ) : (
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="border-b">
-                <th className="text-left py-2">Logo</th>
-                <th className="text-left py-2">Name</th>
-                <th className="text-left py-2">Election</th>
-                <th className="text-left py-2">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {candidates.map((c) => (
-                <tr key={c._id} className="border-b last:border-none">
-                  <td className="py-2">
-                    {c.logo ? (
-                      <img
-                        src={`http://localhost:5000/${c.logo}`}
-                        alt="logo"
-                        className="h-10 w-10 object-cover rounded"
-                      />
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-
-                  <td className="py-2">{c.name}</td>
-                  <td className="py-2">{c.election?.name}</td>
-
-                  <td className="py-2 space-x-2">
-                    <button
-                      onClick={() => openEditCandidate(c)}
-                      className="px-3 py-1 bg-yellow-500 text-white rounded"
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      onClick={() => deleteCandidate(c._id)}
-                      className="px-3 py-1 bg-red-600 text-white rounded"
-                    >
-                      Delete
-                    </button>
-                  </td>
+          {elections.length === 0 ? (
+            <p className="text-gray-600">No elections created yet.</p>
+          ) : (
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-2">Election</th>
+                  <th className="text-left py-2">Created</th>
+                  <th className="text-left py-2">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody>
+                {elections.map((e) => (
+                  <tr key={e._id} className="border-b last:border-none">
+                    <td className="py-2 font-medium">{e.name}</td>
+                    <td className="py-2 text-gray-600">
+                      {new Date(e.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="py-2">
+                      <button
+                        onClick={() => deleteElection(e._id)}
+                        className="px-3 py-1 bg-red-600 text-white rounded"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        {/* RIGHT: CANDIDATES */}
+        <div className="bg-slate-50 p-6 rounded-xl shadow">
+          <h3 className="text-lg font-bold mb-4">Registered Candidates</h3>
+
+          {candidates.length === 0 ? (
+            <p className="text-gray-600">No candidates found.</p>
+          ) : (
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-2">Logo</th>
+                  <th className="text-left py-2">Name</th>
+                  <th className="text-left py-2">Election</th>
+                  <th className="text-left py-2">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {candidates.map((c) => (
+                  <tr key={c._id} className="border-b last:border-none">
+                    <td className="py-2">
+                      {c.logo ? (
+                        <img
+                          src={`http://localhost:5000/${c.logo}`}
+                          alt="logo"
+                          className="h-8 w-8 object-cover rounded"
+                        />
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="py-2">{c.name}</td>
+                    <td className="py-2">{c.election?.name}</td>
+                    <td className="py-2 space-x-2">
+                      <button
+                        onClick={() => openEditCandidate(c)}
+                        className="px-3 py-1 bg-yellow-500 text-white rounded"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => deleteCandidate(c._id)}
+                        className="px-3 py-1 bg-red-600 text-white rounded"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
 
       {/* Modals */}

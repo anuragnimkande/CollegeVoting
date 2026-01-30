@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Overview from "./Overview";
-import CreateElection from "./CreateElection";
 import ManageCandidates from "./ManageCandidates";
 import ManageUsers from "./ManageUsers";
 import ViewResults from "./ViewResults";

@@ -2,15 +2,12 @@ const mongoose = require("mongoose");
 
 const electionSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-    },
+    name: String,
+    description: String,
+    startDate: Date,
+    endDate: Date,
+    department: String,
+    year: String,
   },
   { timestamps: true },
 );
