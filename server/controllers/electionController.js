@@ -1,4 +1,5 @@
 const Election = require("../models/Election");
+const ElectionAllocation = require("../models/ElectionAllocation");
 
 exports.createElection = async (req, res) => {
   try {
@@ -28,4 +29,25 @@ exports.createElection = async (req, res) => {
 exports.getElections = async (req, res) => {
   const elections = await Election.find();
   res.json(elections);
+};
+
+exports.deleteElection = async (req, res) => {
+  await Election.findByIdAndDelete(req.params.id);
+  res.json({ message: "Election deleted" });
+};
+
+exports.allocateElection = async (req, res) => {
+  const { electionId, department, year } = req.body;
+
+  if (!electionId) {
+    return res.status(400).json({ message: "Election required" });
+  }
+
+  await ElectionAllocation.create({
+    election: electionId,
+    department,
+    year,
+  });
+
+  res.json({ message: "Election allocated successfully" });
 };
